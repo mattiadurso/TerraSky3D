@@ -75,6 +75,27 @@ The dataset can be downloaded from <a href="https://huggingface.co/datasets/matt
 
 The Hugging Face repo has one `.tar` per scene: training scenes are in `train/` (named by type: `G_` ground, `A_` aerial, `AG_` mixed aerial and ground), test scenes in `test/<scene>.tar`, and the test-set pairs in `test_pairs/`.
 
+### Download and undistort (recommended)
+
+The photos are **not undistorted**: their cameras are COLMAP `SIMPLE_RADIAL`, with a radial term `k1`. The depth maps and masks lie on the same distorted pixel grid as the photos. Use `download_and_undistort.py` to download the scenes and undistort photos, depth maps, masks and the COLMAP model together, so that everything follows a plain `PINHOLE` camera:
+
+```bash
+pip install numpy opencv-python h5py huggingface_hub tqdm
+
+python download_and_undistort.py --list                        # scenes and sizes
+python download_and_undistort.py --scenes G_0060 --out data    # some scenes
+python download_and_undistort.py --split train --out data      # train, test or all
+```
+
+- The undistorted cameras are the ones COLMAP's `image_undistorter` makes by default: same focal length, slightly different image size and principal point.
+- For test scenes it also writes the test pairs with the matching `K`, in `<out>_test_pairs/`. Do not use the original `test_pairs/` with undistorted photos.
+- `--no-undistort` only downloads and extracts. If you use the original files, apply `k1` when you project or back-project pixels.
+- An interrupted run can be started again: finished scenes are skipped.
+
+> **Known limitation:** the depth maps were estimated with APD-MVS without modelling the lens distortion. The script moves each depth value to the right pixel, but does not recompute it. Depth is therefore less accurate near the corners of photos with strong distortion, also after undistortion.
+
+### Viewer and format
+
 Use `data_viewer.ipynb` to generate `train_data.json` and visualize examples of pairs of images from all the dataset or just mixed aerial and ground pairs.
 
 The classes used for semantic masking are: person, bicycle, car, motorcycle, truck, light, sea, snow, water-other, tree-merged, sky-other-merged, mountain-merged

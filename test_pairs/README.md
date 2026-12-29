@@ -55,6 +55,8 @@ img0 img1  K0(9)  K1(9)  R(9)  t(3)
 
 The cameras are COLMAP `SIMPLE_RADIAL` models and the images are **not** undistorted. `k1` is the radial term. It is small, and the reference benchmark ignores it and uses only `K`.
 
+These pairs are for the original photos. If you undistort the test scenes with `download_and_undistort.py`, use the pairs that script writes instead: their `K` matches the undistorted photos.
+
 ## Evaluation
 
 The standard protocol, as in MegaDepth-1500: estimate the essential matrix from the matches with `K0` and `K1`, and report the AUC of the pose error at 5°, 10° and 20°. The pose error is the larger of the rotation and translation angular errors.
